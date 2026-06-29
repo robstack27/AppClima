@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>App Clima</title>
+    <style>
+        html {
+            font-size: 22px;
+
+        }
+    </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>Como anda el Clima?</h1>
+            <div class="input-group">
+            <input 
+            type="text"
+            id="cityInput"
+            placeholder="Ingrese una ciudad (Ej. Salcedo)"
+            />
+            <input 
+            type="text"
+            id="countryInput"
+            placeholder="Ingrese un país (Ej. Ecuador)--Opcional"
+            />
+            </div>
+            <button id="getWeatherBtn">Obtener Clima</button>
+            <div id="weather-info">
+                <!--Aqui se presentaran los datos del clima-->
+            </div>
+        </div>
+
+        <script>
+            //Aqui se necesita la API KEY de OpenWeatherMap
+            const API_KEY = "5eeec717780a7a0b75009371ce19a484";
+            const cityInput = document.getElementById("cityInput");
+            const countryInput = document.getElementById("countryInput");
+            const getWeatherBtn = document.getElementById("getWeatherBtn");
+            const weatherInfoDiv = document.querySelector("#weather-info");
+
+            //Evento Listener o sensor de evento
+            getWeatherBtn.addEventListener("click",() => {
+                //console.log("PRUEBA DEL EVENTO CLICK:)");
+                const city = cityInput.value;
+                const country = countryInput.value;
+
+                if (city.trim() === "") {
+                    alert("Por favor, ingresa el nombre de una ciudad");
+                    return;
+                }
+
+                const API_URL = `https://api.openweathermap.org/data/2.5/weather?q=${city},${country}&appid=${API_KEY}&units=metric&lang=es`;
+                
+                //Llamada a la API
+                fetch(API_URL)
+                .then((response)=> {
+                    if(!response.ok){
+                        throw new Error(
+                            `Error ${response.status}: Ciudad no encontrada.`
+                        );
+                    }
+                    return response.json();
+                })
+                .then((data) => {
+                    displayWeather(data);
+                })
+                .catch((error)=> {
+                    weatherInfoDiv.innerHTML = `<p style="color:red;">${error.message}</p>`;
+                });
+            });
+
+            //funcion de salida
+            function displayWeather(data){
+                const cityName = data.name;
+                const temp = data.main.temp;
+                const descripcion = data.weather[0].description;
+                const humidity = data.main.humidity;
+                const windSpeed = data.wind.speed;
+
+                weatherInfoDiv.innerHTML = `
+                <h2>Clima en ${cityName}</h2>
+                <p><strong>Temperatura:</strong> ${temp}°C</p>
+                <p><strong>Descripcion:</strong> ${descripcion}</p>
+                <p><strong>Humedad:</strong> ${humidity}%</p>
+                <p><strong>Velocidad:</strong> ${windSpeed} m/s</p>`;
+            }
+
+        </script>
+    </body>
+</html>
